@@ -43,4 +43,13 @@ jobs:
           NAME="${IN_NAME:-$(get APP_NAME)}"
           URL="${IN_URL:-$(get APP_URL)}"
           ID="${IN_ID:-$(get APP_ID)}"
-          echo "APP_NAME=${NAME:-My App}" >> $GIT
+          {
+            echo "APP_NAME=${NAME:-My App}"
+            echo "APP_URL=${URL}"
+            echo "APP_ID=${ID:-com.hiran.webapp}"
+          } >> "$GITHUB_ENV"
+
+      - name: Set icon
+        env:
+          ICON_URL: ${{ inputs.icon_url }}
+        run: |
