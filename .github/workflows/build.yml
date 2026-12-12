@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "App এর নাম (খালি রাখলে app.config থেকে নেবে)"
+        required: false
+      app_url:
+        description: "সাইটের URL (খালি রাখলে www/index.html চলবে)"
+        required: false
+      app_id:
+        description: "Package name (যেমন com.hiran.myapp)"
+        required: false
+      icon_url:
+        description: "আইকনের ছবির সরাসরি লিংক (PNG/JPG), খালি রাখলে icon.png ব্যবহার হবে"
+        required: false
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+
+      - name: Read config
+        env:
+          IN_NAME: ${{ inputs.app_name }}
+          IN_URL: ${{ inputs.app_url }}
+          IN_ID: ${{ inputs.app_id }}
+        run: |
+          get() { grep -E "^$1=" app.config | head -n1 | cut -d= -f2- | tr -d '\r'; }
+          NAME="${IN_NAME:-$(get APP_NAME)}"
+          URL="${IN_URL:-$(get APP_URL)}"
+          ID="${IN_ID:-$(get APP_ID)}"
+          echo "APP_NAME=${NAME:-My App}" >> $GIT
