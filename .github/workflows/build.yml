@@ -53,3 +53,33 @@ jobs:
         env:
           ICON_URL: ${{ inputs.icon_url }}
         run: |
+          sudo apt-get install -y imagemagick > /dev/null
+          if [ -n "$ICON_URL" ]; then
+            curl -L -o icon_download "$ICON_URL"
+            convert "icon_download[0]" -background none -resize 512x512 -gravity center -extent 512x512 icon.png
+          fi
+          if [ ! -f icon.png ]; then
+            convert -size 512x512 xc:'#1e88e5' icon.png
+          fi
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            name="${d%%:*}"; size="${d##*:}"
+            mkdir -p app/src/main/res/mipmap-$name
+            convert icon.png -resize ${size}x${size} app/src/main/res/mipmap-$name/ic_launcher.png
+          done
+
+      - name: Build APK
+        run: |
+          gradle assembleDebug \
+            -PappName="$APP_NAME" \
+            -PappUrl="$APP_URL" \
+            -PappId="$APP_ID"
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/*.apk "out/${APP_NAME}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: out/*.apk
